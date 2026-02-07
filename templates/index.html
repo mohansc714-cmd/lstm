@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Pro | Next-Gen Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            padding: 2rem;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .editor-container {
+            flex: 2;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        #resume-editor {
+            width: 100%;
+            height: 500px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        #resume-editor:focus {
+            border-color: var(--primary);
+        }
+
+        .prediction-overlay {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--glass);
+            border-radius: 10px;
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .suggestion-chip {
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-style: normal;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .suggestion-chip:hover {
+            transform: scale(1.05);
+            background: var(--primary-dark);
+        }
+
+        .sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px var(--primary);
+        }
+
+        .features-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .features-list li {
+            padding: 0.5rem 0;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .features-list li::before {
+            content: '✓';
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        footer {
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Animation */
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        .typing {
+            animation: pulse 1s infinite;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        h4 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">AI RESUME PRO</div>
+        <div class="status-indicator">
+            <div class="dot"></div>
+            <span>LSTM Model Active</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="editor-container">
+            <h2>Craft Your Future</h2>
+            <textarea id="resume-editor" placeholder="Start typing your resume experience here... e.g., 'Experienced software engineer with a focus on...'"></textarea>
+            
+            <div class="button-group" style="margin-top: 1rem; display: flex; gap: 1rem;">
+                <button class="btn" id="analyze-btn" style="flex: 1;">
+                    🔍 Analyze Resume
+                </button>
+                <button class="btn" id="generate-btn" style="flex: 1; background: linear-gradient(135deg, #10b981, #059669);">
+                    ✨ Generate Content
+                </button>
+            </div>
+            
+            <div class="prediction-overlay" id="prediction-box" style="display: none;">
+                AI Suggestion: <span id="suggestion-text">Type to get suggestions...</span>
+                <span id="apply-btn" class="suggestion-chip" style="display:none;">Apply [Tab]</span>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="card">
+                <h3>Analysis Results</h3>
+                <div id="results-container" style="margin-top: 1rem;">
+                    <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 2rem;">
+                        Enter your resume text and click "Analyze Resume" to get AI-powered insights
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pro Features</h3>
+                <ul class="features-list">
+                    <li>Dynamic LSTM Content Generation</li>
+                    <li>Context-Aware Phrasing</li>
+                    <li>Professional Industry Standards</li>
+                    <li>Real-time AI Analysis</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Export Options</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Download your AI-enhanced resume in premium formats.</p>
+                <button class="btn" id="download-btn" style="width: 100%;">Download PDF</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 AI Resume Pro - Powered by Bidirectional LSTM
+    </footer>
+
+    <script>
+        const editor = document.getElementById('resume-editor');
+        const suggestionText = document.getElementById('suggestion-text');
+        const applyBtn = document.getElementById('apply-btn');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const generateBtn = document.getElementById('generate-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const predictionBox = document.getElementById('prediction-box');
+        
+        let currentSuggestion = '';
+        let timeout = null;
+
+        // Analyze Resume Button
+        analyzeBtn.addEventListener('click', async () => {
+            const text = editor.value.trim();
+            
+            if (!text) {
+                showResults('⚠️ Please enter some resume text to analyze!', 'warning');
+                return;
+            }
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '⏳ Analyzing...';
+            
+            try {
+                // Get AI predictions for the resume
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seed_text: text, next_words: 5 })
+                });
+                const data = await response.json();
+                
+                // Display analysis results
+                const wordCount = text.split(/\s+/).length;
+                const sentences = text.split(/[.!?]+/).filter(s => s.trim()).length;
+                
+                showResults(`
+                    <div style="margin-bottom: 1rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 0.5rem;">📊 Resume Statistics</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.3rem 0;">
+                            📝 Word Count: <strong style="color: var(--text-main);">${wordCount}</strong>
+                        </p>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.3rem 0;">
+                            📄 Sentences: <strong style="color: var(--text-main);">${sentences}</strong>
+                        </p>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">✨ AI Suggestions</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            Based on your content, consider adding:
+                        </p>
+                        <div style="background: var(--glass); padding: 1rem; border-radius: 8px; border-left: 3px solid var(--primary);">
+                            <p style="color: var(--text-main); font-size: 0.95rem; line-height: 1.6;">
+                                "${data.suggestion || 'Continue writing for more suggestions...'}"
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="color: #10b981; margin-bottom: 0.5rem;">💡 Tips</h4>
+                        <ul style="color: var(--text-muted); font-size: 0.85rem; margin-left: 1.2rem; line-height: 1.8;">
+                            <li>Use action verbs (achieved, developed, led)</li>
+                            <li>Quantify your achievements with numbers</li>
+                            <li>Keep it concise and relevant</li>
+                        </ul>
+                    </div>
+                `, 'success');
+                
+            } catch (error) {
+                showResults('❌ Error analyzing resume. Please try again.', 'error');
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '🔍 Analyze Resume';
+            }
+        });
+
+        // Generate Content Button
+        generateBtn.addEventListener('click', async () => {
+            const text = editor.value.trim();
+            
+            if (!text) {
+                showResults('⚠️ Please enter some starting text to generate content!', 'warning');
+                return;
+            }
+
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '⏳ Generating...';
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seed_text: text, next_words: 10 })
+                });
+                const data = await response.json();
+                
+                if (data.full_text) {
+                    // Extract only the new generated text
+                    const generatedText = data.full_text.substring(text.length).trim();
+                    
+                    showResults(`
+                        <div>
+                            <h4 style="color: #10b981; margin-bottom: 0.5rem;">✨ Generated Content</h4>
+                            <div style="background: var(--glass); padding: 1rem; border-radius: 8px; border-left: 3px solid #10b981; margin-bottom: 1rem;">
+                                <p style="color: var(--text-main); font-size: 0.95rem; line-height: 1.6;">
+                                    ${generatedText}
+                                </p>
+                            </div>
+                            <button class="btn" id="apply-generated" style="width: 100%; padding: 0.8rem;">
+                                ✅ Add to Resume
+                            </button>
+                        </div>
+                    `, 'success');
+                    
+                    // Add event listener to the apply button
+                    document.getElementById('apply-generated').addEventListener('click', () => {
+                        editor.value += ' ' + generatedText;
+                        showResults('✅ Content added to your resume!', 'success');
+                        editor.focus();
+                    });
+                }
+                
+            } catch (error) {
+                showResults('❌ Error generating content. Please try again.', 'error');
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '✨ Generate Content';
+            }
+        });
+
+        // Download PDF Button
+        downloadBtn.addEventListener('click', () => {
+            const text = editor.value.trim();
+            if (!text) {
+                alert('Please enter some resume text first!');
+                return;
+            }
+            
+            // Create a simple text file download (PDF generation would require additional backend)
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'resume_' + new Date().getTime() + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showResults('📥 Resume downloaded successfully!', 'success');
+        });
+
+        // Helper function to display results
+        function showResults(content, type = 'info') {
+            resultsContainer.innerHTML = content;
+            
+            // Add styling based on type
+            if (type === 'warning') {
+                resultsContainer.style.color = '#f59e0b';
+            } else if (type === 'error') {
+                resultsContainer.style.color = '#ef4444';
+            } else if (type === 'success') {
+                resultsContainer.style.color = 'var(--text-main)';
+            }
+        }
+
+        // Real-time suggestions (optional - shows while typing)
+        editor.addEventListener('input', () => {
+            clearTimeout(timeout);
+            const text = editor.value;
+
+            if (text.length > 10 && text.endsWith(' ')) {
+                predictionBox.style.display = 'flex';
+                timeout = setTimeout(async () => {
+                    suggestionText.innerText = 'Thinking...';
+                    suggestionText.classList.add('typing');
+                    
+                    try {
+                        const response = await fetch('/predict', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ seed_text: text, next_words: 1 })
+                        });
+                        const data = await response.json();
+                        currentSuggestion = data.suggestion;
+                        
+                        if (currentSuggestion) {
+                            suggestionText.innerText = currentSuggestion;
+                            suggestionText.classList.remove('typing');
+                            applyBtn.style.display = 'inline-block';
+                        } else {
+                            suggestionText.innerText = 'Keep typing for suggestions...';
+                            applyBtn.style.display = 'none';
+                        }
+                    } catch (e) {
+                        suggestionText.innerText = 'Model busy...';
+                    }
+                }, 800);
+            }
+        });
+
+        applyBtn.addEventListener('click', () => {
+            if (currentSuggestion) {
+                editor.value += currentSuggestion + ' ';
+                suggestionText.innerText = 'Keep typing for suggestions...';
+                applyBtn.style.display = 'none';
+                currentSuggestion = '';
+                editor.focus();
+            }
+        });
+
+        editor.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab' && currentSuggestion) {
+                e.preventDefault();
+                applyBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
